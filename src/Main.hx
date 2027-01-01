@@ -155,13 +155,14 @@ class Main extends Mod {
 			stale = true;
 		});
 		core.onStateEnter(stateEntered);
+		core.onStateExit(stateExited);
 	}
 
 	override public function ready(context:Context):Void {
 		// The game's own bus: its listeners are not the core's, so they are removed in `dispose`.
 		var events = context.core.facade.eventManager;
 		events.addEventListener("MouseOverOnActorEvent", hover);
-				listening = true;
+		listening = true;
 	}
 
 	override public function dispose():Void {
@@ -176,6 +177,14 @@ class Main extends Mod {
 			actorStateChanges++;
 		else
 			states.set(nameOf(machine), state.name);
+		stale = true;
+	}
+
+	/** A machine left without another state, as the town's in a dungeon, is not listed. */
+	function stateExited(machine:StateMachine, state:State):Void {
+		if (Std.isOfType(machine, ActorStateMachine) || states.get(nameOf(machine)) != state.name)
+			return;
+		states.remove(nameOf(machine));
 		stale = true;
 	}
 
